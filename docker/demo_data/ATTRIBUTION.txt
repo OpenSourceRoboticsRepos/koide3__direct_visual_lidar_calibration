@@ -1,0 +1,5 @@
+livox1/ is derived from "LiDAR-camera calibration dataset" by Kenji Koide, Zenodo, 2023,
+https://doi.org/10.5281/zenodo.7780490, licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/).
+Changes: rosbag2_2023_03_09-13_46_10 of livox.tar.gz was converted with this repository's `preprocess`
+program (accumulated point cloud and one image), and only every 4th point was kept.

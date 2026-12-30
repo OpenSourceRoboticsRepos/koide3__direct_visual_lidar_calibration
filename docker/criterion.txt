@@ -1,0 +1,21 @@
+Criterion written 2026-12-29 05:47:53 CET, before any run of the programs (only sources, docs and paper read so far).
+Data: Zenodo 7780490, livox (5 bags) and ouster (2 bags). Paper's 15 pairs per combination and target-based references: not in the record as far as seen
+=> the tables cannot be checked and the result is at best PARTIAL, whatever passes below.
+Distances: translation = |t_a - t_b| of T_lidar_camera (m); rotation = angle(R_a^T R_b) (deg). REF = T_lidar_camera of docs/example.md (Livox, 5 bags).
+All calibrations: upstream 'calibrate' with default options (nid_bfgs), plus --background --auto_quit.
+C1 published result: Livox, 5 bags, started from the published init_T_lidar_camera_auto: within 0.010 m and 0.132 deg of REF (smallest row of paper Table IV).
+C2 convergence: Livox, 5 bags, 10 seeds (0..9); start = C1 result perturbed by a random direction with size uniform in [0,0.5] m and random axis with angle uniform in [0,1.0] deg.
+   At least 8 of 10 results within 0.059 m and 0.579 deg (Table II averages) of the C1 result.
+C3 single-shot: each of 5 Livox bags alone, from the published initial guess: mean distance to the C1 result <= 0.059 m and <= 0.579 deg (Table II averages).
+C4 NID cost, own numpy code (16 bins, own z-buffer culling), sum over the 5 bags: cost at the C1 result < cost at the published initial guess, and < cost at every one of 30 poses perturbed by exactly 0.05 m and 0.5 deg (seed 100).
+C5 independent alignment, own numpy code, no NID: mean blurred image-gradient magnitude at projected LiDAR depth edges, averaged over bags: value at the C1 result above at least 27 of 30 poses perturbed by exactly 0.10 m and 1.0 deg (seed 200).
+C6 Ouster (only if an initial guess can be obtained without SuperGlue; otherwise 'not evaluated'): the two single-bag results differ by <= 0.061 m and <= 0.529 deg (sqrt(2) x Table I averages).
+Reported without threshold: stand-in initial guess (OpenCV SIFT matches fed to initial_guess_auto; success in the paper's sense = within 0.5 m and 1.0 deg of REF), nid_nelder_mead variant if time allows, times.
+Demo (docker run): 1 Livox bag, two starts; PASS if both results are within 0.10 m and 1.0 deg of REF and the two NID costs printed by the program drop.
+
+--- Section added 2026-12-29 07:47:24 CET, after the first runs (C1 result known; C2-C6 running) and before any SuperGlue run ---
+Reason: the coordinating session reported that the user accepted the SuperGlue licence (Magic Leap, non-commercial research only). Sections above unchanged.
+C7 fully automatic pipeline, upstream options of docs/example.md: find_matches_superglue.py (--rotate_camera 90 for Livox, none for Ouster), initial_guess_auto, calibrate; all bags of a set together.
+   Livox: initial guess within 0.5 m and 1.0 deg of REF (paper's success limits) AND final result within 0.010 m and 0.132 deg of REF.
+   Ouster: no released reference; initial guess within 0.5 m and 1.0 deg, and final result within 0.034 m and 0.414 deg (Table IV) of the 2-bag result started from the stand-in guess (C6 runs).
+   PASS if both sets pass; each set reported.

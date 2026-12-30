@@ -1,0 +1,29 @@
+# Replication demo of direct_visual_lidar_calibration (Koide et al., ICRA 2023), headless.
+# Layered on the upstream prebuilt ROS 2 Humble image (built from docker/humble/Dockerfile).
+# SuperGlue is NOT included (its licence restricts use): the initial guesses are the ones
+# published in docs/example.md, or perturbed ones.
+#
+# Build:  docker build -f docker/Dockerfile.demo -t osrr/koide3__direct_visual_lidar_calibration:demo docker
+# Demo:   docker run --rm --init osrr/koide3__direct_visual_lidar_calibration:demo
+# Own data: docker run --rm --init -v <dir>:/data osrr/koide3__direct_visual_lidar_calibration:demo \
+#             ros2 run direct_visual_lidar_calibration preprocess -a /data/livox /data/livox_preprocessed
+#
+# docker/demo_data/livox1 holds one preprocessed bag of the "LiDAR-camera calibration dataset"
+# (Kenji Koide, Zenodo, doi:10.5281/zenodo.7780490, CC BY 4.0), see demo_data/ATTRIBUTION.txt.
+FROM koide3/direct_visual_lidar_calibration:humble
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri python3-numpy python3-opencv python3-scipy \
+  && rm -rf /var/lib/apt/lists/* \
+  && chmod a+rx /root \
+  && useradd -m -u 1001 demo
+
+COPY xvfb_entrypoint.sh run_demo.sh evaluate.py sift_matches.py criterion.txt /opt/demo/
+COPY demo_data /opt/demo/demo_data
+RUN chmod -R a+rX /opt/demo && chmod a+x /opt/demo/*.sh
+
+ENV LIBGL_ALWAYS_SOFTWARE=1 ROS_DOMAIN_ID=99 HOME=/home/demo
+USER demo
+WORKDIR /home/demo
+ENTRYPOINT ["/opt/demo/xvfb_entrypoint.sh"]
+CMD ["/opt/demo/run_demo.sh"]

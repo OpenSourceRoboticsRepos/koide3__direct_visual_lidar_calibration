@@ -1,0 +1,28 @@
+{
+  "camera": {
+    "camera_model": "plumb_bob",
+    "distortion_coeffs": [
+      -0.04203564850455424,
+      0.0873170980751213,
+      0.002386381727224478,
+      0.005629700706305988,
+      -0.04251149335870252
+    ],
+    "intrinsics": [
+      1452.711762456289,
+      1455.877531619469,
+      1265.25895179213,
+      1045.818593664107
+    ]
+  },
+  "meta": {
+    "bag_names": [
+      "rosbag2_2023_03_09-13_46_10"
+    ],
+    "camera_info_topic": "/camera_info",
+    "data_path": "livox",
+    "image_topic": "/image",
+    "intensity_channel": "intensity",
+    "points_topic": "/livox/points"
+  }
+}
